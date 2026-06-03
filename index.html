@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Listening — Trắc nghiệm</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --text: #e8edf4;
+      --muted: #8b9cb3;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --error: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    header p { color: var(--muted); font-size: 0.95rem; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .topic-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--surface2);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font: inherit;
+    }
+
+    .topic-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .topic-card h2 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+    .topic-card span { color: var(--muted); font-size: 0.9rem; }
+
+    .quiz-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.25s ease;
+    }
+
+    .question-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.25rem;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--surface2);
+    }
+
+    .question-num {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .option {
+      background: var(--surface);
+      border: 2px solid var(--surface2);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .option:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .option:disabled { cursor: default; opacity: 0.95; }
+
+    .option.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .option.wrong {
+      border-color: var(--error);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .feedback.bad { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+    .btn-row {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.65rem 1.2rem;
+      border-radius: 8px;
+      border: none;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { background: #2d3d52; }
+
+    .result-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border: 1px solid var(--surface2);
+    }
+
+    .result-score {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.5rem 0;
+    }
+
+    .result-detail { color: var(--muted); margin-bottom: 1.5rem; }
+
+    .wrong-list {
+      text-align: left;
+      margin-top: 1.5rem;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .wrong-item {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .wrong-item strong { color: var(--success); display: block; margin-top: 0.35rem; }
+
+    .mode-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      justify-content: center;
+    }
+
+    .mode-tab {
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--surface2);
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .study-card .reveal-btn { margin-top: 1rem; width: 100%; }
+    .study-answer {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(59, 130, 246, 0.12);
+      border-radius: var(--radius);
+      border-left: 4px solid var(--accent);
+      display: none;
+    }
+    .study-answer.show { display: block; }
+    .study-answer label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .study-answer p { margin-top: 0.35rem; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Ôn Listening</h1>
+      <p>Chọn bài — trắc nghiệm hoặc học thuộc đáp án</p>
+    </header>
+
+    <div id="home" class="screen active">
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" data-mode="quiz">Thi trắc nghiệm</button>
+        <button type="button" class="mode-tab" data-mode="study">Học thuộc (xem đáp án)</button>
+      </div>
+      <div class="topic-grid" id="topic-list"></div>
+    </div>
+
+    <div id="quiz" class="screen">
+      <div class="quiz-bar">
+        <button type="button" class="btn btn-ghost" id="back-quiz">← Trang chủ</button>
+        <span id="quiz-meta"></span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+      <div class="question-box">
+        <div class="question-num" id="q-num"></div>
+        <div class="question-text" id="q-text"></div>
+      </div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="next-btn" style="display:none">Câu tiếp →</button>
+      </div>
+    </div>
+
+    <div id="study" class="screen">
+      <div class="quiz-bar">
+        <button type="button" class="btn btn-ghost" id="back-study">← Trang chủ</button>
+        <span id="study-meta"></span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="study-progress"></div></div>
+      <div class="question-box study-card">
+        <div class="question-num" id="study-num"></div>
+        <div class="question-text" id="study-text"></div>
+        <button type="button" class="btn btn-primary reveal-btn" id="reveal-btn">Hiện đáp án</button>
+        <div class="study-answer" id="study-answer">
+          <label>Đáp án đúng</label>
+          <p id="study-ans-text"></p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="study-prev">← Trước</button>
+        <button type="button" class="btn btn-primary" id="study-next">Sau →</button>
+      </div>
+    </div>
+
+    <div id="result" class="screen">
+      <div class="result-card">
+        <h2 id="result-title">Kết quả</h2>
+        <div class="result-score" id="result-score"></div>
+        <p class="result-detail" id="result-detail"></p>
+        <div class="wrong-list" id="wrong-list"></div>
+        <div class="btn-row" style="justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="retry">Làm lại topic</button>
+          <button type="button" class="btn btn-primary" id="next-topic" style="display:none">Topic tiếp theo →</button>
+          <button type="button" class="btn btn-ghost" id="home-btn">Trang chủ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = {
+      topic1: {
+        title: "Topic 1",
+        desc: "Nghe · Part 1-3 · 19 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What is the talk mainly about?", answer: "Sports" },
+          { part: 1, partQ: 2, text: "According to the woman, what is the highest possible temperature in summer by the year 2080?", answer: "43 o C" },
+          { part: 1, partQ: 3, text: "Which platform do the passengers have to go to?", answer: "Platform 9" },
+          { part: 1, partQ: 4, text: "How much did the man pay for the science book?", answer: "$60" },
+          { part: 1, partQ: 5, text: "What is the speaker mainly talking about?", answer: "When is the right time to drink water" },
+          { part: 1, partQ: 6, text: "Which flight is in the boarding time?", answer: "BA766" },
+          { part: 1, partQ: 7, text: "Where does this announcement take places?", answer: "The airport" },
+          { part: 2, partQ: 1, text: "The man built IAP because he wanted to?", answer: "Better the relationships between Vietnam and American." },
+          { part: 2, partQ: 2, text: "How does the man feel when talking about IAP?", answer: "Proud" },
+          { part: 2, partQ: 3, text: "How does the man feel when talking about IAP", answer: "30 years" },
+          { part: 2, partQ: 4, text: "What does the woman want to do with the steaks", answer: "To gill them" },
+          { part: 2, partQ: 5, text: "How many cans of tomatoes juice did the man buy?", answer: "24" },
+          { part: 2, partQ: 6, text: "How much is dog food?", answer: "$24,70" },
+          { part: 2, partQ: 7, text: "What might be included in the next part of the talk?", answer: "A better future of Asia" },
+          { part: 2, partQ: 8, text: "What does the man say about Japan in 1858", answer: "It made a deal with America" },
+          { part: 2, partQ: 9, text: "What happened in India in 1858?", answer: "India revolved against the British forces" },
+          { part: 3, partQ: 1, text: "What will the speaker probably talk about in the next part of her speech", answer: "Some solutions for the brain drain issue" },
+          { part: 3, partQ: 2, text: "The speaker mentioned 3 countries US, UK and Canada because?", answer: "Most of the immigrated physicians located there in 1972" },
+          { part: 3, partQ: 3, text: "Why did many health professionals search for jobs in other countries?", answer: "Because finding a job in their countries is difficult." }
+        ]
+      },
+      topic2: {
+        title: "Topic 2",
+        desc: "Part 1 (8) + Part 2 (12) + Part 3 (15) = 35 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What is the speaker mainly talking about?", answer: "Scoring goals" },
+          { part: 1, partQ: 2, text: "What does the man decide to watch on TV?", answer: "A talk show" },
+          { part: 1, partQ: 3, text: "Which musical instrument has the man recently started learning?", answer: "The guitar" },
+          { part: 1, partQ: 4, text: "What is the man talking about", answer: "A fitness test" },
+          { part: 1, partQ: 5, text: "What time does the film start?", answer: "At 5.15" },
+          { part: 1, partQ: 6, text: "What is the talk mainly about?", answer: "Feedback on a new product" },
+          { part: 1, partQ: 7, text: "What is probably true about the seventh grade students?", answer: "They need some money for their trip" },
+          { part: 1, partQ: 8, text: "Where is this conversation most likely talking place?", answer: "In a bookstore" },
+          { part: 2, partQ: 1, text: "When does the woman want to take a holiday", answer: "In spring" },
+          { part: 2, partQ: 2, text: "How long do the man and the woman decided spend their holiday?", answer: "1 weeks" },
+          { part: 2, partQ: 3, text: "Where do the man and the woman decided to go?", answer: "Spain" },
+          { part: 2, partQ: 4, text: "What is true about saying in a cottage?", answer: "Renting a car is needed to travel" },
+          { part: 2, partQ: 5, text: "Where can students get the background information of the course from?", answer: "The course roadmap" },
+          { part: 2, partQ: 6, text: "What can be understood about the statement of accomplishment?", answer: "It depends on the modules students complete" },
+          { part: 2, partQ: 7, text: "How long does the course last?", answer: "About four hours" },
+          { part: 2, partQ: 8, text: "What can be inferred from the feedback of the course?", answer: "It is monitored through an online forum" },
+          { part: 2, partQ: 9, text: "Julia decided to write a story about a writer's wife because?", answer: "The wife's supports are always neglected" },
+          { part: 2, partQ: 10, text: "What sort of book didi Julia forst intend to write?", answer: "A comedy" },
+          { part: 2, partQ: 11, text: "Private language in the book was", answer: "In intended choice" },
+          { part: 2, partQ: 12, text: "According to Julia, the language in her story is", answer: "Her own style covering all parts of the story" },
+          { part: 3, partQ: 1, text: "What is the talk mainly about?", answer: "History a family railway park" },
+          { part: 3, partQ: 2, text: "What did simon's idea for a theme park come from?", answer: "His visit to another park" },
+          { part: 3, partQ: 3, text: "When they started , the family decided to open the park only when", answer: "The weather was expected to be good" },
+          { part: 3, partQ: 4, text: "How many visitors have visited the park since its opening?", answer: "1,500,000" },
+          { part: 3, partQ: 5, text: "What is Simon's main area of work at present?", answer: "Engine maintenance" },
+          { part: 3, partQ: 6, text: "According to the speaker, why do fewer people use buses in the town these days?", answer: "There are not so man bus routes" },
+          { part: 3, partQ: 7, text: "What change in the road network is known to have benefited the town most?", answer: "The development of bike lanes" },
+          { part: 3, partQ: 8, text: "What is the problem affecting shopping in the town center?", answer: "Lack of major retailers" },
+          { part: 3, partQ: 9, text: "What does the speaker say about medical facilities I the own?", answer: "No hospital  is open to serve people" },
+          { part: 3, partQ: 10, text: "Which sector in the town has the highest recruitment?", answer: "Education" },
+          { part: 3, partQ: 11, text: "What is the main focus of the talk?", answer: "Journal written by regular people" },
+          { part: 3, partQ: 12, text: "What can be inferred about amateur journalists?", answer: "They can describe events when no professional journalists" },
+          { part: 3, partQ: 13, text: "According to the talk, what would you do if you wanted to express an opinion in the past", answer: "You would write a letter to a newspaper" },
+          { part: 3, partQ: 14, text: "According to the speaker, what subjects are amateur journalists likely to focus on?", answer: "Matters in their community" },
+          { part: 3, partQ: 15, text: "Where can amateur news websites, such as Ohmy news in South Korea earn money?", answer: "From their ads" }
+        ]
+      },
+      topic3: {
+        title: "Topic 3",
+        desc: "Part 1 (8) + Part 2 (17) + Part 3 (9) = 34 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What is the purpose of the announcement?", answer: "To cancel classes" },
+          { part: 1, partQ: 2, text: "Where did the woman work for the longest time ?", answer: "In Australia" },
+          { part: 1, partQ: 3, text: "What time did the concert start?", answer: "At 7.30" },
+          { part: 1, partQ: 4, text: "How much did the woman pay for her stay this year?", answer: "$ 85" },
+          { part: 1, partQ: 5, text: "What is the purpose of the announcement?", answer: "To announce a special sale" },
+          { part: 1, partQ: 6, text: "What is the woman doing?", answer: "Giving directions" },
+          { part: 1, partQ: 7, text: "When will the computer probably be picked up?", answer: "On Friday" },
+          { part: 1, partQ: 8, text: "Where is the conversation most likely taking place?", answer: "In a job interview" },
+          { part: 2, partQ: 1, text: "What kind of new job does the woman have?", answer: "A tour guide" },
+          { part: 2, partQ: 2, text: "What does she think about her new job?", answer: "It's excited" },
+          { part: 2, partQ: 3, text: "Who is not suitable for the National Geographic adventures holidays?", answer: "People who are interested in sea sightseeing" },
+          { part: 2, partQ: 4, text: "What level of physical fitness is necessary for adventure holidays?", answer: "Fairly fit" },
+          { part: 2, partQ: 5, text: "Why did mark decide to become a teacher?", answer: "Because he felt alive with the job" },
+          { part: 2, partQ: 6, text: "What did Mark do 5 years ago?", answer: "He taught English and social studies" },
+          { part: 2, partQ: 7, text: "What does the main focus of Mark's professional goal?", answer: "Encourage young people to read more" },
+          { part: 2, partQ: 8, text: "Teacher voices: \"blog is a places for\"", answer: "Sharing teaching ideas and teachers voices" },
+          { part: 2, partQ: 9, text: "What does Maria enjoy most about being online?", answer: "Connecting with readers" },
+          { part: 2, partQ: 10, text: "What can be inferred about Maria?", answer: "She has her own book shop" },
+          { part: 2, partQ: 11, text: "Which author does Maria admire most?", answer: "Mary steward" },
+          { part: 2, partQ: 12, text: "Why does Maria have a deep understanding of male characters?", answer: "She is surrounded by mark blood  relatives" },
+          { part: 2, partQ: 13, text: "According to the manager, what do most people like about the job kitchen assistant?", answer: "The variety of work" },
+          { part: 2, partQ: 14, text: "For safety, what employee's belongings are the managers most concerned about?", answer: "Jewellery" },
+          { part: 2, partQ: 15, text: "What does the manager mean by saving \"it's going to be a busy day for you all today\"?", answer: "The restaurant is almost fully books" },
+          { part: 2, partQ: 16, text: "Only kitchen staffs that are 18 or older are allowed to use?", answer: "The meat slicer" },
+          { part: 2, partQ: 17, text: "According to the manager, which can make the job of kitchen assistant stressful?", answer: "They have to follow orders immediately" },
+          { part: 3, partQ: 1, text: "What is the main foal of the talk?", answer: "How to write an amateur journalism article" },
+          { part: 3, partQ: 2, text: "According to the speaker, at the begining of the article amateur journalisst should", answer: "Put the key facts to catch the reader's attention" },
+          { part: 3, partQ: 3, text: "To suild up details of he article… should be applied", answer: "a model in the shape of a pyramid" },
+          { part: 3, partQ: 4, text: "NOT mention", answer: "You need to quote a famous saying" },
+          { part: 3, partQ: 5, text: "What does the speaker advise you to end online articles", answer: "Don't write a conclustion of the articles" },
+          { part: 3, partQ: 6, text: "According….., what does the human plus machine to do help people", answer: "Calculate numbers and process information" },
+          { part: 3, partQ: 7, text: "… mention his second match with Deep Blue", answer: "To highligh the inprovement of machined's intelligence" },
+          { part: 3, partQ: 8, text: "What will happen it every profession doesn't feel challenges created by intelligent machines?", answer: "Human progress will come to a stop" },
+          { part: 3, partQ: 9, text: "What factor prevents humans dreams pom coming true?", answer: "Human's self-satissfaction" }
+        ]
+      },
+      topic4: {
+        title: "Topic 4",
+        desc: "Part 1 (8) + Part 2 (12) + Part 3 (15) = 35 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What can be said about Helen's bicycle?", answer: "Someone painted it" },
+          { part: 1, partQ: 2, text: "What will the man probably do next?", answer: "Go to his car" },
+          { part: 1, partQ: 3, text: "What does the woman tell Mark?", answer: "He doesn't have to read all the boooks" },
+          { part: 1, partQ: 4, text: "What does the woman imply about the novel?", answer: "She enjoyed it very much" },
+          { part: 1, partQ: 5, text: "What does the woman mean?", answer: "Either a pen or a pencil can be used" },
+          { part: 1, partQ: 6, text: "What does the man mean?", answer: "Using the software is simple" },
+          { part: 1, partQ: 7, text: "What is the problem with the slide projector?", answer: "It isn't working" },
+          { part: 1, partQ: 8, text: "What does the man want to know?", answer: "When to meet his brother" },
+          { part: 2, partQ: 1, text: "Who is taking part in this conversation?", answer: "Two students" },
+          { part: 2, partQ: 2, text: "Why does the woman want to talk with Mike?", answer: "She wants to know about a course he took" },
+          { part: 2, partQ: 3, text: "What kind of course does the man prefer?", answer: "A course where the students take part in discussion" },
+          { part: 2, partQ: 4, text: "How does the woman feel about Professor Patterson course?", answer: "It sounds good to her" },
+          { part: 2, partQ: 5, text: "How did the man learn about the new solar energy plant?", answer: "From the newspaper" },
+          { part: 2, partQ: 6, text: "Where will the solar energy plant be constructed?", answer: "Close by" },
+          { part: 2, partQ: 7, text: "According to the man, what is a benefit of solar energy?", answer: "It exists in large quantities" },
+          { part: 2, partQ: 8, text: "How does the woman feel about proposed solar energy plant?", answer: "She's concerned it'll be too costly" },
+          { part: 2, partQ: 9, text: "What are the man and the woman discussing in this conversation?", answer: "a presentation for political science class" },
+          { part: 2, partQ: 10, text: "What will the man and woman discuss during their presentation?", answer: "Only the state and federal courts" },
+          { part: 2, partQ: 11, text: "When do they next plan to meet?", answer: "On Thursday" },
+          { part: 2, partQ: 12, text: "How much time do they have to prepare for the presentation?", answer: "About one week" },
+          { part: 3, partQ: 1, text: "Where is this talk being given?", answer: "In a museum" },
+          { part: 3, partQ: 2, text: "What does the speaker say about the art that appears in this exhibit?", answer: "Some of it has been inprevious exhibits" },
+          { part: 3, partQ: 3, text: "What can be inferred about the the sign with the picture of a boot on it?", answer: "It once hung in front of boot marker's shop" },
+          { part: 3, partQ: 4, text: "Which of the following works would the speaker probably use to describe American folk art?", answer: "Charming" },
+          { part: 3, partQ: 5, text: "Why does the speaker not mention the names of the sign painters?", answer: "There are no signtures on the signs" },
+          { part: 3, partQ: 6, text: "Which os the following was used by the Immuit the main material for a summer house?", answer: "Skins" },
+          { part: 3, partQ: 7, text: "Where were snow houses the main form of winter house?", answer: "In North-central Canada" },
+          { part: 3, partQ: 8, text: "What does the word igloo mean to an Innuit?", answer: "Any summer house" },
+          { part: 3, partQ: 9, text: "What was one unique feature of the snow houses buit by the Innuit?", answer: "They could be built in a short time" },
+          { part: 3, partQ: 10, text: "How was seal skin used in snow houses?", answer: "To convert the hole in the top" },
+          { part: 3, partQ: 11, text: "Who is the speaker?", answer: "An architecture student" },
+          { part: 3, partQ: 12, text: "Which of there would NOT be needed to build an Earth ship?", answer: "A water pump" },
+          { part: 3, partQ: 13, text: "What dis the speaker do to research her project?", answer: "Visited an Earth ship" },
+          { part: 3, partQ: 14, text: "According to the speaker, what is a \"nest\"?", answer: "A small Earth ship" },
+          { part: 3, partQ: 15, text: "What dis the speaker bring with her?", answer: "An architectual model" }
+        ]
+      },
+      topic5: {
+        title: "Topic 5",
+        desc: "Part 1 (8) + Part 2 (12) + Part 3 (15) = 35 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What is the speaker mainly talking about?", answer: "Scoring goals" },
+          { part: 1, partQ: 2, text: "What does the man decide to watch on TV?", answer: "A talk show" },
+          { part: 1, partQ: 3, text: "Which musical instrument has the man recently started learning?", answer: "The guitar" },
+          { part: 1, partQ: 4, text: "What is the man talking about?", answer: "A fitness test" },
+          { part: 1, partQ: 5, text: "What time does the film start?", answer: "At 5.15" },
+          { part: 1, partQ: 6, text: "What is the talk mainly about?", answer: "Feedback on a new product" },
+          { part: 1, partQ: 7, text: "What is probably true about the seventh grade students?", answer: "They need some money for their trip" },
+          { part: 1, partQ: 8, text: "Where is this conversation most likely talking place?", answer: "In a bookstore" },
+          { part: 2, partQ: 1, text: "When does the woman want to take a holiday?", answer: "In spring" },
+          { part: 2, partQ: 2, text: "How long do the man and the woman decided spend their holiday?", answer: "1 weeks" },
+          { part: 2, partQ: 3, text: "Where do the man and the woman decided to go?", answer: "Spain" },
+          { part: 2, partQ: 4, text: "What is true about saying in a cottage?", answer: "Renting a car is needed to travel" },
+          { part: 2, partQ: 5, text: "Where can students get the background information of the course from?", answer: "The course roadmap" },
+          { part: 2, partQ: 6, text: "What can be understood about the statement of accomplishment?", answer: "It depends on the modules students complete" },
+          { part: 2, partQ: 7, text: "How long does the course last?", answer: "About four hours" },
+          { part: 2, partQ: 8, text: "What can be inferred from the feedback of the course?", answer: "It is monitored through an online forum" },
+          { part: 2, partQ: 9, text: "Julia decided to write a story about a writer's wife because?", answer: "The wife's supports are always neglected" },
+          { part: 2, partQ: 10, text: "What sort of book didi Julia forst intend to write?", answer: "A comedy" },
+          { part: 2, partQ: 11, text: "Private language in the book was …", answer: "In intended choice" },
+          { part: 2, partQ: 12, text: "According to Julia, the language in her story is..", answer: "Her own style covering all parts of the story" },
+          { part: 3, partQ: 1, text: "What is the talk mainly about?", answer: "History a family railway park" },
+          { part: 3, partQ: 2, text: "What did simon's idea for a theme park come from?", answer: "His visit to another park" },
+          { part: 3, partQ: 3, text: "When they started , the family decided to open the park only when…", answer: "The weather was expected to be good" },
+          { part: 3, partQ: 4, text: "How many visitors have visited the park since its opening?", answer: "1,500,000" },
+          { part: 3, partQ: 5, text: "What is Simon's main area of work at present?", answer: "Engine maintenance" },
+          { part: 3, partQ: 6, text: "According to the speaker, why do fewer people use buses in the town these days?", answer: "There are not so man bus routes" },
+          { part: 3, partQ: 7, text: "What change in the road network is known to have benefited the town most?", answer: "The development of bike lanes" },
+          { part: 3, partQ: 8, text: "What is the problem affecting shopping in the town center?", answer: "Lack of major retailers" },
+          { part: 3, partQ: 9, text: "What does the speaker say about medical facilities I the own?", answer: "No hospital  is open to serve people" },
+          { part: 3, partQ: 10, text: "Which sector in the town has the highest recruitment?", answer: "Education" },
+          { part: 3, partQ: 11, text: "What is the main focus of the talk?", answer: "Journal written by regular people" },
+          { part: 3, partQ: 12, text: "What can be inferred about amateur journalists?", answer: "They can describe events when no professional journalists" },
+          { part: 3, partQ: 13, text: "According to the talk, what would you do if you wanted to express an opinion in the past.", answer: "You would write a letter to a newspaper" },
+          { part: 3, partQ: 14, text: "According to the speaker, what subjects are amateur journalists likely to focus on?", answer: "Matters in their community" },
+          { part: 3, partQ: 15, text: "Where can amateur news websites, such as Ohmy news in South Korea earn money?", answer: "From their ads" }
+        ]
+      },
+      topic6: {
+        title: "Topic 6",
+        desc: "Part 1 (8) + Part 2 (17) + Part 3 (9) = 34 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What is the purpose of the announcement?", answer: "To cancel classes" },
+          { part: 1, partQ: 2, text: "Where did the woman work for the longest time ?", answer: "In Australia" },
+          { part: 1, partQ: 3, text: "What time did the concert start?", answer: "At 7.30" },
+          { part: 1, partQ: 4, text: "How much did the woman pay for her stay this year?", answer: "$ 85" },
+          { part: 1, partQ: 5, text: "What is the purpose of the announcement?", answer: "To announce a special sale" },
+          { part: 1, partQ: 6, text: "What is the woman doing?", answer: "Giving directions" },
+          { part: 1, partQ: 7, text: "When will the computer probably be picked up?", answer: "On Friday" },
+          { part: 1, partQ: 8, text: "Where is the conversation most likely taking place?", answer: "In a job interview" },
+          { part: 2, partQ: 1, text: "What kind of new job does the woman have?", answer: "A tour guide" },
+          { part: 2, partQ: 2, text: "What does she think about her new job?", answer: "It's excited" },
+          { part: 2, partQ: 3, text: "Who is not suitable for the National Geographic adventures holidays?", answer: "People who are interested in sea sightseeing" },
+          { part: 2, partQ: 4, text: "What level of physical fitness is necessary for adventure holidays?", answer: "Fairly fit" },
+          { part: 2, partQ: 5, text: "Why did mark decide to become a teacher?", answer: "Because he felt alive with the job" },
+          { part: 2, partQ: 6, text: "What did Mark do 5 years ago?", answer: "He taught English and social studies" },
+          { part: 2, partQ: 7, text: "What does the main focus of Mark's professional goal?", answer: "Encourage young people to read more" },
+          { part: 2, partQ: 8, text: "Teacher voices: \"blog is a places for\"", answer: "Sharing teaching ideas and teachers voices" },
+          { part: 2, partQ: 9, text: "What does Maria enjoy most about being online?", answer: "Connecting with readers" },
+          { part: 2, partQ: 10, text: "What can be inferred about Maria?", answer: "She has her own book shop" },
+          { part: 2, partQ: 11, text: "Which author does Maria admire most?", answer: "Mary steward" },
+          { part: 2, partQ: 12, text: "Why does Maria have a deep understanding of male characters?", answer: "She is surrounded by mark blood  relatives" },
+          { part: 2, partQ: 13, text: "According to the manager, what do most people like about the job kitchen assistant?", answer: "The variety of work" },
+          { part: 2, partQ: 14, text: "For safety, what employee's belongings are the managers most concerned about?", answer: "Jewellery" },
+          { part: 2, partQ: 15, text: "What does the manager mean by saving \"it's going to be a busy day for you all today\"?", answer: "The restaurant is almost fully books" },
+          { part: 2, partQ: 16, text: "Only kitchen staffs that are 18 or older are allowed to use?", answer: "The meat slicer" },
+          { part: 2, partQ: 17, text: "According to the manager, which can make the job of kitchen assistant stressful?", answer: "They have to follow orders immediately" },
+          { part: 3, partQ: 1, text: "What is the main foal of the talk?", answer: "How to write an amateur journalism article" },
+          { part: 3, partQ: 2, text: "According to the speaker, at the begining of the article amateur journalisst should", answer: "Put the key facts to catch the reader's attention" },
+          { part: 3, partQ: 3, text: "To suild up details of he article… should be applied", answer: "a model in the shape of a pyramid" },
+          { part: 3, partQ: 4, text: "NOT mention", answer: "You need to quote a famous saying" },
+          { part: 3, partQ: 5, text: "What does the speaker advise you to end online articles", answer: "Don't write a conclustion of the articles" },
+          { part: 3, partQ: 6, text: "According….., what does the human plus machine to do help people", answer: "Calculate numbers and process information" },
+          { part: 3, partQ: 7, text: "… mention his second match with Deep Blue", answer: "To highligh the inprovement of machined's intelligence" },
+          { part: 3, partQ: 8, text: "What will happen it every profession doesn't feel challenges created by intelligent machines?", answer: "Human progress will come to a stop" },
+          { part: 3, partQ: 9, text: "What factor prevents humans dreams pom coming true?", answer: "Human's self-satissfaction" }
+        ]
+      },
+      topic7: {
+        title: "Topic 7",
+        desc: "Part 1 (8) + Part 2 (12) + Part 3 (15) = 35 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What can be said about Helen's bicycle?", answer: "Someone painted it" },
+          { part: 1, partQ: 2, text: "What will the man probably do next?", answer: "Go to his car" },
+          { part: 1, partQ: 3, text: "What does the woman tell Mark?", answer: "He doesn't have to read all the boooks" },
+          { part: 1, partQ: 4, text: "What does the woman imply about the novel?", answer: "She enjoyed it very much" },
+          { part: 1, partQ: 5, text: "What does the woman mean?", answer: "Either a pen or a pencil can be used" },
+          { part: 1, partQ: 6, text: "What does the man mean?", answer: "Using the software is simple" },
+          { part: 1, partQ: 7, text: "What is the problem with the slide projector?", answer: "It isn't working" },
+          { part: 1, partQ: 8, text: "What does the man want to know?", answer: "When to meet his brother" },
+          { part: 2, partQ: 1, text: "Who is taking part in this conversation?", answer: "Two students" },
+          { part: 2, partQ: 2, text: "Why does the woman want to talk with Mike?", answer: "She wants to know about a course he took" },
+          { part: 2, partQ: 3, text: "What kind of course does the man prefer?", answer: "A course where the students take part in discussion" },
+          { part: 2, partQ: 4, text: "How does the woman feel about Professor Patterson course?", answer: "It sounds good to her" },
+          { part: 2, partQ: 5, text: "How did the man learn about the new solar energy plant?", answer: "From the newspaper" },
+          { part: 2, partQ: 6, text: "Where will the solar energy plant be constructed?", answer: "Close by" },
+          { part: 2, partQ: 7, text: "According to the man, what is a benefit of solar energy?", answer: "It exists in large quantities" },
+          { part: 2, partQ: 8, text: "How does the woman feel about proposed solar energy plant?", answer: "She's concerned it'll be too costly" },
+          { part: 2, partQ: 9, text: "What are the man and the woman discussing in this conversation?", answer: "a presentation for political science class" },
+          { part: 2, partQ: 10, text: "What will the man and woman discuss during their presentation?", answer: "Only the state and federal courts" },
+          { part: 2, partQ: 11, text: "When do they next plan to meet?", answer: "On Thursday" },
+          { part: 2, partQ: 12, text: "How much time do they have to prepare for the presentation?", answer: "About one week" },
+          { part: 3, partQ: 1, text: "Where is this talk being given?", answer: "In a museum" },
+          { part: 3, partQ: 2, text: "What does the speaker say about the art that appears in this exhibit?", answer: "Some of it has been inprevious exhibits" },
+          { part: 3, partQ: 3, text: "What can be inferred about the the sign with the picture of a boot on it?", answer: "It once hung in front of boot marker's shop" },
+          { part: 3, partQ: 4, text: "Which of the following works would the speaker probably use to describe American folk art?", answer: "Charming" },
+          { part: 3, partQ: 5, text: "Why does the speaker not mention the names of the sign painters?", answer: "There are no signtures on the signs" },
+          { part: 3, partQ: 6, text: "Which os the following was used by the Immuit the main material for a summer house?", answer: "Skins" },
+          { part: 3, partQ: 7, text: "Where were snow houses the main form of winter house?", answer: "In North-central Canada" },
+          { part: 3, partQ: 8, text: "What does the word igloo mean to an Innuit?", answer: "Any summer house" },
+          { part: 3, partQ: 9, text: "What was one unique feature of the snow houses buit by the Innuit?", answer: "They could be built in a short time" },
+          { part: 3, partQ: 10, text: "How was seal skin used in snow houses?", answer: "To convert the hole in the top" },
+          { part: 3, partQ: 11, text: "Who is the speaker?", answer: "An architecture student" },
+          { part: 3, partQ: 12, text: "Which of there would NOT be needed to build an Earth ship?", answer: "A water pump" },
+          { part: 3, partQ: 13, text: "What dis the speaker do to research her project?", answer: "Visited an Earth ship" },
+          { part: 3, partQ: 14, text: "According to the speaker, what is a \"nest\"?", answer: "A small Earth ship" },
+          { part: 3, partQ: 15, text: "What dis the speaker bring with her?", answer: "An architectual model" }
+        ]
+      },
+      topic8: {
+        title: "Topic 8",
+        desc: "35 câu — ôn đáp án",
+        questions: [
+          { part: 1, partQ: 1, text: "Câu 1", answer: "The problem was very difficult" },
+          { part: 1, partQ: 2, text: "Câu 2", answer: "Making salad" },
+          { part: 1, partQ: 3, text: "Câu 3", answer: "Descend the stairs and go in the second floor" },
+          { part: 1, partQ: 4, text: "Câu 4", answer: "He's very soft-spoken" },
+          { part: 1, partQ: 5, text: "Câu 5", answer: "Architects" },
+          { part: 1, partQ: 6, text: "Câu 6", answer: "He'll be able to work reasonably well with her" },
+          { part: 1, partQ: 7, text: "Câu 7", answer: "Starting on their exam preparation" },
+          { part: 1, partQ: 8, text: "Câu 8", answer: "It received more attention on the exam than it did in the lectures" },
+          { part: 1, partQ: 9, text: "Câu 9", answer: "To help him decide on a topic" },
+          { part: 1, partQ: 10, text: "Câu 10", answer: "Near the end of the semester" },
+          { part: 1, partQ: 11, text: "Câu 11", answer: "The topic's too general" },
+          { part: 1, partQ: 12, text: "Câu 12", answer: "Seven days" },
+          { part: 1, partQ: 13, text: "Câu 13", answer: "An apartment fire and what one can learn from it" },
+          { part: 1, partQ: 14, text: "Câu 14", answer: "One was damaged more severely than the others" },
+          { part: 1, partQ: 15, text: "Câu 15", answer: "They were taken to the hospital" },
+          { part: 1, partQ: 16, text: "Câu 16", answer: "Have an alarm and extinguisher in good condition" },
+          { part: 1, partQ: 17, text: "Câu 17", answer: "Ways to sell used books" },
+          { part: 1, partQ: 18, text: "Câu 18", answer: "He's finished using them" },
+          { part: 1, partQ: 19, text: "Câu 19", answer: "He would not get enough money" },
+          { part: 1, partQ: 20, text: "Câu 20", answer: "Post some advertisements" },
+          { part: 1, partQ: 21, text: "Câu 21", answer: "On a tram" },
+          { part: 1, partQ: 22, text: "Câu 22", answer: "By the side of the water" },
+          { part: 1, partQ: 23, text: "Câu 23", answer: "It means they are pretending to be sad" },
+          { part: 1, partQ: 24, text: "Câu 24", answer: "They are getting rid of salt" },
+          { part: 1, partQ: 25, text: "Câu 25", answer: "Taking photographs" },
+          { part: 1, partQ: 26, text: "Câu 26", answer: "The nineteenth" },
+          { part: 1, partQ: 27, text: "Câu 27", answer: "American History" },
+          { part: 1, partQ: 28, text: "Câu 28", answer: "To move fast" },
+          { part: 1, partQ: 29, text: "Câu 29", answer: "To bring tea from china" },
+          { part: 1, partQ: 30, text: "Câu 30", answer: "A quiz on Friday" },
+          { part: 1, partQ: 31, text: "Câu 31", answer: "This feeling is natural" },
+          { part: 1, partQ: 32, text: "Câu 32", answer: "Writers" },
+          { part: 1, partQ: 33, text: "Câu 33", answer: "He or she would have shaky knees" },
+          { part: 1, partQ: 34, text: "Câu 34", answer: "focusing on what needs to be done" },
+          { part: 1, partQ: 35, text: "Câu 35", answer: "At six o'clock" }
+        ]
+      },
+      topic9: {
+        title: "Topic 9",
+        desc: "34 câu — ôn đáp án",
+        questions: [
+          { part: 1, partQ: 1, text: "Câu 1", answer: "What Carla said was unjust" },
+          { part: 1, partQ: 2, text: "Câu 2", answer: "She thinks it's an imorovement" },
+          { part: 1, partQ: 3, text: "Câu 3", answer: "He has finally finished his studies" },
+          { part: 1, partQ: 4, text: "Câu 4", answer: "He was surprised the dress was not expensive" },
+          { part: 1, partQ: 5, text: "Câu 5", answer: "Add more money to the meter" },
+          { part: 1, partQ: 6, text: "Câu 6", answer: "It's not possible to obtain the book yet" },
+          { part: 1, partQ: 7, text: "Câu 7", answer: "It was too long" },
+          { part: 1, partQ: 8, text: "Câu 8", answer: "She needs to use the man's notes" },
+          { part: 1, partQ: 9, text: "Câu 9", answer: "The haircut is unusually short" },
+          { part: 1, partQ: 10, text: "Câu 10", answer: "He dislikes it immensely" },
+          { part: 1, partQ: 11, text: "Câu 11", answer: "Piles of his hair" },
+          { part: 1, partQ: 12, text: "Câu 12", answer: "It'll grow back" },
+          { part: 1, partQ: 13, text: "Câu 13", answer: "Every week" },
+          { part: 1, partQ: 14, text: "Câu 14", answer: "That a storm was coming" },
+          { part: 1, partQ: 15, text: "Câu 15", answer: "In her bones" },
+          { part: 1, partQ: 16, text: "Câu 16", answer: "Believe his great-grandmother's predictions about the weather" },
+          { part: 1, partQ: 17, text: "Câu 17", answer: "To an exercise club" },
+          { part: 1, partQ: 18, text: "Câu 18", answer: "She wants him to try it out" },
+          { part: 1, partQ: 19, text: "Câu 19", answer: "Just about anything" },
+          { part: 1, partQ: 20, text: "Câu 20", answer: "Visit the club once" },
+          { part: 1, partQ: 21, text: "Câu 21", answer: "The head of the dance department" },
+          { part: 1, partQ: 22, text: "Câu 22", answer: "Which dance degree totake" },
+          { part: 1, partQ: 23, text: "Câu 23", answer: "Choreography" },
+          { part: 1, partQ: 24, text: "Câu 24", answer: "They are both four-year programs" },
+          { part: 1, partQ: 25, text: "Câu 25", answer: "A tour guide" },
+          { part: 1, partQ: 26, text: "Câu 26", answer: "Cajun country" },
+          { part: 1, partQ: 27, text: "Câu 27", answer: "The maintained characteristics of their old culture" },
+          { part: 1, partQ: 28, text: "Câu 28", answer: "Very spicy" },
+          { part: 1, partQ: 29, text: "Câu 29", answer: "The bus ride will continue" },
+          { part: 1, partQ: 30, text: "Câu 30", answer: "The relatively rapid development of radio" },
+          { part: 1, partQ: 31, text: "Câu 31", answer: "In 1900" },
+          { part: 1, partQ: 32, text: "Câu 32", answer: "The history of communication" },
+          { part: 1, partQ: 33, text: "Câu 33", answer: "The existing radio stations were totally uncontrolled" },
+          { part: 1, partQ: 34, text: "Câu 34", answer: "Federal Communications Commission" }
+        ]
+      },
+      topic10: {
+        title: "Topic 10",
+        desc: "35 câu — ôn đáp án",
+        questions: [
+          { part: 1, partQ: 1, text: "Câu 1", answer: "The key was misplaced" },
+          { part: 1, partQ: 2, text: "Câu 2", answer: "Jim has the book" },
+          { part: 1, partQ: 3, text: "Câu 3", answer: "Paying bills" },
+          { part: 1, partQ: 4, text: "Câu 4", answer: "It's too early to go to class" },
+          { part: 1, partQ: 5, text: "Câu 5", answer: "The class takes a lot of time" },
+          { part: 1, partQ: 6, text: "Câu 6", answer: "She has the same opination as the man" },
+          { part: 1, partQ: 7, text: "Câu 7", answer: "He needs to complete the maths assignment first" },
+          { part: 1, partQ: 8, text: "Câu 8", answer: "Someone else moved them" },
+          { part: 1, partQ: 9, text: "Câu 9", answer: "Two students" },
+          { part: 1, partQ: 10, text: "Câu 10", answer: "She wants to know about a course he took" },
+          { part: 1, partQ: 11, text: "Câu 11", answer: "A course where the students take part in discussion" },
+          { part: 1, partQ: 12, text: "Câu 12", answer: "It sounds good to her" },
+          { part: 1, partQ: 13, text: "Câu 13", answer: "From the newspaper" },
+          { part: 1, partQ: 14, text: "Câu 14", answer: "Close by" },
+          { part: 1, partQ: 15, text: "Câu 15", answer: "It exists in large quantities" },
+          { part: 1, partQ: 16, text: "Câu 16", answer: "She's concerned it'll be too costly" },
+          { part: 1, partQ: 17, text: "Câu 17", answer: "A presentation for politicial science class" },
+          { part: 1, partQ: 18, text: "Câu 18", answer: "Only the state and federal courts" },
+          { part: 1, partQ: 19, text: "Câu 19", answer: "On Monday" },
+          { part: 1, partQ: 20, text: "Câu 20", answer: "About one week" },
+          { part: 1, partQ: 21, text: "Câu 21", answer: "The bookstore manager" },
+          { part: 1, partQ: 22, text: "Câu 22", answer: "Prepare a schedule" },
+          { part: 1, partQ: 23, text: "Câu 23", answer: "24 hours" },
+          { part: 1, partQ: 24, text: "Câu 24", answer: "When the students are able to work" },
+          { part: 1, partQ: 25, text: "Câu 25", answer: "Phone operator" },
+          { part: 1, partQ: 26, text: "Câu 26", answer: "Recycling soda bottle" },
+          { part: 1, partQ: 27, text: "Câu 27", answer: "They were left in landfill areas" },
+          { part: 1, partQ: 28, text: "Câu 28", answer: "A plant, cleaned and then crushed into tim-chips" },
+          { part: 1, partQ: 29, text: "Câu 29", answer: "Glass bottles" },
+          { part: 1, partQ: 30, text: "Câu 30", answer: "Buying these recycled product" },
+          { part: 1, partQ: 31, text: "Câu 31", answer: "Two separate railroad companies" },
+          { part: 1, partQ: 32, text: "Câu 32", answer: "In 1862" },
+          { part: 1, partQ: 33, text: "Câu 33", answer: "They had to lay tracks across a mountain range" },
+          { part: 1, partQ: 34, text: "Câu 34", answer: "Several years" },
+          { part: 1, partQ: 35, text: "Câu 35", answer: "Agolden spike was hammered into the last track" }
+        ]
+      },
+      topic11: {
+        title: "Topic 11",
+        desc: "ĐỀ 1 · Part 1 · 8 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "Câu 1", answer: "He is leaving now" },
+          { part: 1, partQ: 2, text: "Câu 2", answer: "The exam was not very difficult." },
+          { part: 1, partQ: 3, text: "Câu 3", answer: "The lawn is too dry" },
+          { part: 1, partQ: 4, text: "Câu 4", answer: "in a biology laboratory" },
+          { part: 1, partQ: 5, text: "Câu 5", answer: "If the vegetarian food can be obtained" },
+          { part: 1, partQ: 6, text: "Câu 6", answer: "The cab driver waited for the passenger." },
+          { part: 1, partQ: 7, text: "Câu 7", answer: "She is very busy" },
+          { part: 1, partQ: 8, text: "Câu 8", answer: "It may happen" }
+        ]
+      },
+      topic12: {
+        title: "Topic 12",
+        desc: "ĐỀ 2 · Part 1 · 8 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "Câu 1", answer: "There's little rain in July" },
+          { part: 1, partQ: 2, text: "Câu 2", answer: "She's delighted with her results" },
+          { part: 1, partQ: 3, text: "Câu 3", answer: "She would also like to take a trip" },
+          { part: 1, partQ: 4, text: "Câu 4", answer: "He thinks he know what the" },
+          { part: 1, partQ: 5, text: "Câu 5", answer: "Greg would come to the party later" },
+          { part: 1, partQ: 6, text: "Câu 6", answer: "The line in front of them is" },
+          { part: 1, partQ: 7, text: "Câu 7", answer: "The woman called to let him know about the meeting" },
+          { part: 1, partQ: 8, text: "Câu 8", answer: "Visit their" }
+        ]
+      },
+      topic13: {
+        title: "Topic 13",
+        desc: "ĐỀ 5 · Part 1 · 8 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "Which part(s) of England will have the heaviest rainfall?", answer: "Western and Central" },
+          { part: 1, partQ: 2, text: "What should you do in case of losing money?", answer: "to contact the police to make a statement" },
+          { part: 1, partQ: 3, text: "Why can't she be at the meeting?", answer: "Her car has broken down." },
+          { part: 1, partQ: 4, text: "What was stolen in the burglary?", answer: "a famous jewel" },
+          { part: 1, partQ: 5, text: "What are the instructions about?", answer: "how to change a flat tire" },
+          { part: 1, partQ: 6, text: "Which prizes are mentioned?", answer: "A DVD player and a holiday" },
+          { part: 1, partQ: 7, text: "How much would five tickets cost?", answer: "$100" },
+          { part: 1, partQ: 8, text: "If there is a fire, what should you do?", answer: "Walk out of the building" }
+        ]
+      },
+      topic14: {
+        title: "Topic 14",
+        desc: "ĐỀ 6 · Part 1 · 8 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What time will the flight now be leaving at?", answer: "At 7:15" },
+          { part: 1, partQ: 2, text: "How much will a $50 sweater cost now?", answer: "$25" },
+          { part: 1, partQ: 3, text: "What number is the white line?", answer: "4" },
+          { part: 1, partQ: 4, text: "What color is the dog?", answer: "Brown with white paws" },
+          { part: 1, partQ: 5, text: "What difference will be seen between Monday and Tuesday?", answer: "There will be some higher temperatures on Tuesday." },
+          { part: 1, partQ: 6, text: "Why are the students being sent home?", answer: "Lunch will be served." },
+          { part: 1, partQ: 7, text: "What will happen in thirty minutes?", answer: "Lunch will be served." },
+          { part: 1, partQ: 8, text: "What is the problem?", answer: "A car is blocking the entrance." }
+        ]
+      },
+      topic15: {
+        title: "Topic 15",
+        desc: "ĐỀ 7 · Part 1 · 8 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "Which part(s) of the body does the exercise affect well?", answer: "legs" },
+          { part: 1, partQ: 2, text: "Which TV programme is on at 9 o'clock tonight?", answer: "Tim Wong's Chinese Kitchen" },
+          { part: 1, partQ: 3, text: "What time will the writer arrive at the bookshop?", answer: "At 2.15" },
+          { part: 1, partQ: 4, text: "What will the weather be like tomorrow?", answer: "both sunny and rainy" },
+          { part: 1, partQ: 5, text: "What should the students take on the school trip?", answer: "Fruit, some change and coloured" },
+          { part: 1, partQ: 6, text: "What will the weather be like tomorrow afternoon?", answer: "rainy" },
+          { part: 1, partQ: 7, text: "What does the woman's house look like now?", answer: "It has another bedroom over the garage" },
+          { part: 1, partQ: 8, text: "What is the next TV program about?", answer: "the Earth" }
+        ]
+      },
+      topic16: {
+        title: "Topic 16",
+        desc: "ĐỀ 3 · Part 2+3 · 17 câu",
+        questions: [
+          { part: 2, partQ: 1, text: "What does Angela say about her life now?", answer: "She likes to be active…" },
+          { part: 2, partQ: 2, text: "What is true about Angela's flying lessons?", answer: "she got to know her teacher well." },
+          { part: 2, partQ: 3, text: "What did Angela enjoy most about the trip?", answer: "watching the changes in the scenery" },
+          { part: 2, partQ: 4, text: "What did Angela miss most while she was away?", answer: "regular exercise" },
+          { part: 2, partQ: 5, text: "How long has Britta lived in Berlin?", answer: "twenty years" },
+          { part: 2, partQ: 6, text: "What does Britta say about living in Berlin?", answer: "She likes living in a big, busy city." },
+          { part: 2, partQ: 7, text: "How does Britta usually travel around in Berlin?", answer: "She uses her bicycle." },
+          { part: 2, partQ: 8, text: "What is true about Britta's friends?", answer: "live near her." },
+          { part: 2, partQ: 9, text: "What did Rachel do before her children were born?", answer: "a painter." },
+          { part: 2, partQ: 10, text: "Who first thought of doing a show at a party?", answer: "Rachel's husband" },
+          { part: 2, partQ: 11, text: "How does Rachel's neighbour, Lena, help?", answer: "performs in the shows." },
+          { part: 2, partQ: 12, text: "How do Rachel's daughters help her?", answer: "They give her their opinions on her new plays" },
+          { part: 3, partQ: 1, text: "Câu 21", answer: "The head of the dance depardepartment" },
+          { part: 3, partQ: 2, text: "Câu 22", answer: "2" },
+          { part: 3, partQ: 3, text: "Câu 23", answer: "Which dance degree to take" },
+          { part: 3, partQ: 4, text: "Câu 24", answer: "choreography" },
+          { part: 3, partQ: 5, text: "Câu 25", answer: "they are both four-year programs." }
+        ]
+      },
+      topic17: {
+        title: "Topic 17",
+        desc: "ĐỀ 4 · Part 2+3 · 26 câu",
+        questions: [
+          { part: 2, partQ: 1, text: "Why do students need identification?", answer: "The test requires it." },
+          { part: 2, partQ: 2, text: "According to the professor, why is it important to be prepared for the test?", answer: "It will help you relax." },
+          { part: 2, partQ: 3, text: "What is the speaker's main point?", answer: "Things you should and shouldn't bring for the test" },
+          { part: 2, partQ: 4, text: "What does the professor imply?", answer: "There will be a test on Saturday." },
+          { part: 2, partQ: 5, text: "What must you be if you want to apply for the Camp?", answer: "speak more than one language." },
+          { part: 2, partQ: 6, text: "What can you expect in a camp tent?", answer: "mix with other nationalities." },
+          { part: 2, partQ: 7, text: "What do you NOT have to take to the Camp?", answer: "postcards" },
+          { part: 2, partQ: 8, text: "How must the Camp fees be paid?", answer: "before the Camp starts." },
+          { part: 2, partQ: 9, text: "According to the speaker, what is the best way of travelling to Waterside?", answer: "car." },
+          { part: 2, partQ: 10, text: "On Fridays, what time are the shops open from?", answer: "10 o'clock" },
+          { part: 2, partQ: 11, text: "What can you NOT do at Waterside?", answer: "feed the ducks" },
+          { part: 2, partQ: 12, text: "What does the speaker complain about?", answer: "There was nowhere to put rubbish." },
+          { part: 3, partQ: 1, text: "What should readers do to really understand My life?", answer: "know about the writer's life." },
+          { part: 3, partQ: 2, text: "Why does John go to London in Goodbye to the fields?", answer: "his father has to be close to his work" },
+          { part: 3, partQ: 3, text: "What information does readers get from Holidays in Europe?", answer: "less common places." },
+          { part: 3, partQ: 4, text: "For whom are next week's programme useful?", answer: "those who are planning to buy gifts." },
+          { part: 3, partQ: 5, text: "What did John do for his most recent television programme?", answer: "went to the Pacific Ocean for a year." },
+          { part: 3, partQ: 6, text: "Why is John giving up very long trips?", answer: "because they're too tiring." },
+          { part: 3, partQ: 7, text: "What is John's next television series probably about?", answer: "old ruins in Wales." },
+          { part: 3, partQ: 8, text: "Why does John want to spend more time near home?", answer: "His family might need him." },
+          { part: 3, partQ: 9, text: "What has John written so far?", answer: "travel books." },
+          { part: 3, partQ: 10, text: "Why did Paul choose the part of Africa he visited?", answer: "It will soon change." },
+          { part: 3, partQ: 11, text: "What made the team's journey slow?", answer: "clearing paths through the forest" },
+          { part: 3, partQ: 12, text: "What did Paul worry about during the trip?", answer: "being responsible for a team of people" },
+          { part: 3, partQ: 13, text: "Paul says that the team didn't have enough food because", answer: "some people ate more than they should." },
+          { part: 3, partQ: 14, text: "How does Paul feel now he is back home?", answer: "He thinks the trip was a valuable experience." }
+        ]
+      },
+      topic18: {
+        title: "Topic 18",
+        desc: "ĐỀ 5 · đầy đủ · 35 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "Which part(s) of England will have the heaviest rainfall?", answer: "Western and Central" },
+          { part: 1, partQ: 2, text: "What should you do in case of losing money?", answer: "to contact the police to make a statement" },
+          { part: 1, partQ: 3, text: "Why can't she be at the meeting?", answer: "Her car has broken down." },
+          { part: 1, partQ: 4, text: "What was stolen in the burglary?", answer: "a famous jewel" },
+          { part: 1, partQ: 5, text: "What are the instructions about?", answer: "how to change a flat tire" },
+          { part: 1, partQ: 6, text: "Which prizes are mentioned?", answer: "A DVD player and a holiday" },
+          { part: 1, partQ: 7, text: "How much would five tickets cost?", answer: "$100" },
+          { part: 1, partQ: 8, text: "If there is a fire, what should you do?", answer: "Walk out of the building" },
+          { part: 2, partQ: 1, text: "Where is Angela working at the moment?", answer: "India" },
+          { part: 2, partQ: 2, text: "What does Angela like about her job?", answer: "She enjoys watching important events happen." },
+          { part: 2, partQ: 3, text: "What did Angela bring home from Hong Kong?", answer: "furniture" },
+          { part: 2, partQ: 4, text: "Where did Angela meet her boyfriend?", answer: "at her sister's house" },
+          { part: 2, partQ: 5, text: "How old was Elena when she decided to become a dancer?", answer: "nine." },
+          { part: 2, partQ: 6, text: "What does Elena say about the ballet called Cinderella?", answer: "She will play one r ole in it." },
+          { part: 2, partQ: 7, text: "What does Elena like to do in her free time?", answer: "go shopping." },
+          { part: 2, partQ: 8, text: "What does Elena like best about her job?", answer: "doing something she loves" },
+          { part: 2, partQ: 9, text: "Why did Jack go into his yard to take his winning photo?", answer: "He was trying out some new equipment." },
+          { part: 2, partQ: 10, text: "How did Jack feel when he first looked at his winning photo?", answer: "the photo was terrible." },
+          { part: 2, partQ: 11, text: "Why was Jack surprised by the other photos from the competition?", answer: "because the quality was so high." },
+          { part: 2, partQ: 12, text: "What does Jack want to do after winning the competition?", answer: "take more photos of landscapes." },
+          { part: 3, partQ: 1, text: "According to the speaker, who are interested in fashion?", answer: "most people." },
+          { part: 3, partQ: 2, text: "How were fashion clothes before the 1900s?", answer: "they were individually made." },
+          { part: 3, partQ: 3, text: "What is true about Coco Chanel?", answer: "She changed people's ideas about fashion." },
+          { part: 3, partQ: 4, text: "How was the fashion in the 1920s?", answer: "clothes started to cost less." },
+          { part: 3, partQ: 5, text: "Which of these was part of the 'New Look'?", answer: "longer skirts" },
+          { part: 3, partQ: 6, text: "Which tickets are still available?", answer: "Spider and Rose." },
+          { part: 3, partQ: 7, text: "Which exhibition do visitors have to pay a fee?", answer: "the Russian ballet exhibition." },
+          { part: 3, partQ: 8, text: "Where can you buy clothes?", answer: "close to the Arts Centre." },
+          { part: 3, partQ: 9, text: "Where can you enjoy cakes?", answer: "Charlie's coffee" },
+          { part: 3, partQ: 10, text: "What time does the concert end?", answer: "9.50" },
+          { part: 3, partQ: 11, text: "How often does Sarah paint now?", answer: "three days a week" },
+          { part: 3, partQ: 12, text: "How does Sarah use money from her painting?", answer: "to pay for her artist's materials." },
+          { part: 3, partQ: 13, text: "When did she learn when she was at primary school?", answer: "she drew scenes in pencil." },
+          { part: 3, partQ: 14, text: "What pleased Sarah most about her painting holidays?", answer: "meeting other artists" },
+          { part: 3, partQ: 15, text: "What will the audience NOT do after watching Sarah's video?", answer: "look round an art exhibition." }
+        ]
+      },
+      topic19: {
+        title: "Topic 19",
+        desc: "ĐỀ 6 · đầy đủ · 23 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "What time will the flight now be leaving at?", answer: "At 7:15" },
+          { part: 1, partQ: 2, text: "How much will a $50 sweater cost now?", answer: "$25" },
+          { part: 1, partQ: 3, text: "What number is the white line?", answer: "4" },
+          { part: 1, partQ: 4, text: "What color is the dog?", answer: "Brown with white paws" },
+          { part: 1, partQ: 5, text: "What difference will be seen between Monday and Tuesday?", answer: "There will be some higher temperatures on Tuesday." },
+          { part: 1, partQ: 6, text: "Why are the students being sent home?", answer: "Lunch will be served." },
+          { part: 1, partQ: 7, text: "What will happen in thirty minutes?", answer: "Lunch will be served." },
+          { part: 1, partQ: 8, text: "What is the problem?", answer: "A car is blocking the entrance." },
+          { part: 3, partQ: 1, text: "What is shown in the picture in the students' books?", answer: "Children" },
+          { part: 3, partQ: 2, text: "According to the professor, why do old people have weak bones?", answer: "Old people don't go outdoors enough." },
+          { part: 3, partQ: 3, text: "Why do we need to spend time in the sunshine almost every day?", answer: "To get enough vitamin D" },
+          { part: 3, partQ: 4, text: "Why does the professor mention \"horses\"?", answer: "To introduce her lecture with an example students could relate to" },
+          { part: 3, partQ: 5, text: "According to the speaker, why are computers able to think so fast?", answer: "Because of Boolean logic" },
+          { part: 3, partQ: 6, text: "What would be the output for the input 0, 0 into an AND gate?", answer: "0" },
+          { part: 3, partQ: 7, text: "What will the speaker probably discuss next?", answer: "More types of gates" },
+          { part: 3, partQ: 8, text: "What did the class study in a previous lecture?", answer: "Parts of fish" },
+          { part: 3, partQ: 9, text: "What does the speaker imply about a shark's movement?", answer: "It can move quickly in all directions." },
+          { part: 3, partQ: 10, text: "Which of the following is true according to the lecture?", answer: "Sharks and airplanes have similar parts." },
+          { part: 3, partQ: 11, text: "How long has Sarah worked as a weather forecaster?", answer: "seven years" },
+          { part: 3, partQ: 12, text: "What does Sarah say about her job?", answer: "She sometimes has to work at night." },
+          { part: 3, partQ: 13, text: "What does Sarah say about her doing weather forecast?", answer: "she prepares it in advance." },
+          { part: 3, partQ: 14, text: "What is true about Sarah's husband?", answer: "He spends a lot of time travelling." },
+          { part: 3, partQ: 15, text: "What did Sarah say about her hobby?", answer: "She took part in a long race." }
+        ]
+      },
+      topic20: {
+        title: "Topic 20",
+        desc: "ĐỀ 2 · đầy đủ · 20 câu",
+        questions: [
+          { part: 1, partQ: 1, text: "Câu 1", answer: "There's little rain in July" },
+          { part: 1, partQ: 2, text: "Câu 2", answer: "She's delighted with her results" },
+          { part: 1, partQ: 3, text: "Câu 3", answer: "She would also like to take a trip" },
+          { part: 1, partQ: 4, text: "Câu 4", answer: "He thinks he know what the" },
+          { part: 1, partQ: 5, text: "Câu 5", answer: "Greg would come to the party later" },
+          { part: 1, partQ: 6, text: "Câu 6", answer: "The line in front of them is" },
+          { part: 1, partQ: 7, text: "Câu 7", answer: "The woman called to let him know about the meeting" },
+          { part: 1, partQ: 8, text: "Câu 8", answer: "Visit their" },
+          { part: 2, partQ: 1, text: "Câu 9 — haircut", answer: "The haircut is unusually short" },
+          { part: 2, partQ: 2, text: "Câu 10", answer: "He dislike it immensely" },
+          { part: 2, partQ: 3, text: "Câu 11", answer: "Piles of his hair" },
+          { part: 2, partQ: 4, text: "Câu 12", answer: "It'll grow fast enough" },
+          { part: 2, partQ: 5, text: "Câu 13", answer: "Every week" },
+          { part: 2, partQ: 6, text: "Câu 14", answer: "That a storm was coming" },
+          { part: 2, partQ: 7, text: "Câu 15", answer: "In her bones" },
+          { part: 2, partQ: 8, text: "Câu 16", answer: "Believe his great-grandmother's prediction about the weather" },
+          { part: 2, partQ: 9, text: "Câu 17", answer: "A dermatologist" },
+          { part: 2, partQ: 10, text: "Câu 18", answer: "How street affects the skin" },
+          { part: 2, partQ: 11, text: "Câu 19", answer: "Rather complicate" },
+          { part: 2, partQ: 12, text: "Câu 20", answer: "Alcohol" }
+        ]
+      },
+      topic21: {
+        title: "Topic 21",
+        desc: "ĐỀ 1 · Part 2 · 10 câu",
+        questions: [
+          { part: 2, partQ: 1, text: "Câu 9", answer: "Piles of his" },
+          { part: 2, partQ: 2, text: "Câu 10", answer: "It'll grow back" },
+          { part: 2, partQ: 3, text: "Câu 11", answer: "Every week" },
+          { part: 2, partQ: 4, text: "Câu 12", answer: "That a storm was coming" },
+          { part: 2, partQ: 5, text: "Câu 13", answer: "In her bones" },
+          { part: 2, partQ: 6, text: "Câu 14", answer: "Believe his great grandmothe" },
+          { part: 2, partQ: 7, text: "Câu 15", answer: "A dermatologist" },
+          { part: 2, partQ: 8, text: "Câu 16", answer: "How stress affects the skin" },
+          { part: 2, partQ: 9, text: "Câu 17", answer: "Rather simple" },
+          { part: 2, partQ: 10, text: "Câu 18", answer: "Alcoho" }
+        ]
+      },
+      topic22: {
+        title: "Topic 22",
+        desc: "ĐỀ 1 · Part 3 · 14 câu",
+        questions: [
+          { part: 3, partQ: 1, text: "Câu 21", answer: "Graduate business students" },
+          { part: 3, partQ: 2, text: "Câu 22", answer: "It is always open." },
+          { part: 3, partQ: 3, text: "Câu 23", answer: "A tremendous" },
+          { part: 3, partQ: 4, text: "Câu 24", answer: "Computer are and business materials" },
+          { part: 3, partQ: 5, text: "Câu 25", answer: "Tour the library" },
+          { part: 3, partQ: 6, text: "Câu 26", answer: "The crash of gold market" },
+          { part: 3, partQ: 7, text: "Câu 27", answer: "The price of gold plummeted" },
+          { part: 3, partQ: 8, text: "Câu 29", answer: "The president's wife" },
+          { part: 3, partQ: 9, text: "Câu 30", answer: "Hold its gold reserves" },
+          { part: 3, partQ: 10, text: "Câu 31", answer: "The causes and possile effects of acid rain" },
+          { part: 3, partQ: 11, text: "Câu 32", answer: "Burningcoal and oil" },
+          { part: 3, partQ: 12, text: "Câu 33", answer: "From fulsur dioxide and nitrogen" },
+          { part: 3, partQ: 13, text: "Câu 34", answer: "In parte of several nortern" },
+          { part: 3, partQ: 14, text: "Câu 35", answer: "She should get more information about acid rain" }
+        ]
+      },
+      topic23: {
+        title: "Topic 23",
+        desc: "ĐỀ 2 · Part 2 dance · 12 câu",
+        questions: [
+          { part: 2, partQ: 1, text: "Câu 9", answer: "The head of the dance" },
+          { part: 2, partQ: 2, text: "Câu 10", answer: "Choreograpy" },
+          { part: 2, partQ: 3, text: "Câu 11", answer: "They are" },
+          { part: 2, partQ: 4, text: "Câu 12", answer: "a Cajun" },
+          { part: 2, partQ: 5, text: "Câu 13", answer: "Very spicy" },
+          { part: 2, partQ: 6, text: "Câu 14", answer: "The bus ride will continue" },
+          { part: 2, partQ: 7, text: "Câu 15", answer: "The relatively rapid developmet of radio" },
+          { part: 2, partQ: 8, text: "Câu 16", answer: "in 1920" },
+          { part: 2, partQ: 9, text: "Câu 17", answer: "The history of communication" },
+          { part: 2, partQ: 10, text: "Câu 18", answer: "Federal" },
+          { part: 2, partQ: 11, text: "Câu 19", answer: "The existing radio stations were totally" },
+          { part: 2, partQ: 12, text: "Câu 20", answer: "Commn" }
+        ]
+      },
+      topic24: {
+        title: "Topic 24",
+        desc: "ĐỀ 4 · Part 3 Cajun · 5 câu",
+        questions: [
+          { part: 3, partQ: 1, text: "Câu 26", answer: "A tour guide" },
+          { part: 3, partQ: 2, text: "Câu 27", answer: "caiun country" },
+          { part: 3, partQ: 3, text: "Câu 28", answer: "they assimilated completely into the new culture" },
+          { part: 3, partQ: 4, text: "Câu 29", answer: "very spicy" },
+          { part: 3, partQ: 5, text: "Câu 30", answer: "the bus ride will continue" }
+        ]
+      },
+      topic25: {
+        title: "Topic 25",
+        desc: "ĐỀ 5 · Part 3 radio · 5 câu",
+        questions: [
+          { part: 3, partQ: 1, text: "Câu 31", answer: "the relatively rapid development of raadio" },
+          { part: 3, partQ: 2, text: "Câu 32", answer: "in 1920" },
+          { part: 3, partQ: 3, text: "Câu 33", answer: "the history of communication" },
+          { part: 3, partQ: 4, text: "Câu 34", answer: "the existing radio stations stations were totally uncontrolled" },
+          { part: 3, partQ: 5, text: "Câu 35", answer: "federaal communications commission" }
+        ]
+      }
+    };
+
+    let currentTopicId = null;
+
+    function partLabel(q) {
+      return `Part ${q.part} · Câu ${q.partQ}`;
+    }
+
+    let mode = "quiz";
+    let quizOrder = [];
+    let quizIndex = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let studyIndex = 0;
+    let answered = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      $(name).classList.add("active");
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Đáp án sai lấy từ pool ngoài — không dùng đáp án đúng của câu khác
+    const EXTERNAL_DISTRACTORS = [
+      "Music and concerts",
+      "Food and cooking tips",
+      "Weather in winter",
+      "38°C",
+      "50°C",
+      "Platform 3",
+      "Platform 12",
+      "$45",
+      "$90",
+      "The benefits of sleeping early",
+      "BA112",
+      "BA890",
+      "The train station",
+      "A shopping mall",
+      "A hospital waiting room",
+      "Improve trade with China only",
+      "Embarrassed",
+      "Worried",
+      "5 years",
+      "100 years",
+      "To bake them",
+      "To eat them raw",
+      "6",
+      "48",
+      "$12.00",
+      "$30.00",
+      "The history of Europe",
+      "Problems in Africa today",
+      "It declared war on Russia",
+      "It closed all ports",
+      "The causes of brain drain",
+      "Training programs for nurses",
+      "Most patients preferred those countries",
+      "They wanted to learn new languages",
+      "Because salaries were too high at home",
+      "Not mentioned in the recording",
+      "A documentary",
+      "A football match",
+      "The piano",
+      "The violin",
+      "At 7.30",
+      "At 6.00",
+      "Advertising a restaurant",
+      "They have finished their trip",
+      "In a library",
+      "In summer",
+      "In winter",
+      "2 weeks",
+      "France",
+      "Italy",
+      "No transport is required",
+      "The course handbook",
+      "It is given to all students automatically",
+      "About two hours",
+      "About ten hours",
+      "It is collected by email only",
+      "The writer was famous",
+      "A tragedy",
+      "An accidental mistake",
+      "A copy of another author's style",
+      "History of a national museum",
+      "His experience in television",
+      "The school holidays began",
+      "500,000",
+      "Ticket sales",
+      "Bus fares are too expensive",
+      "New motorway exits",
+      "Too many shopping malls",
+      "Several new clinics opened",
+      "Manufacturing",
+      "Professional news reports only",
+      "They replace all newspapers",
+      "You would call a radio station",
+      "International politics",
+      "From government funding"
+    ];
+
+    function getTopic() {
+      return TOPICS[currentTopicId];
+    }
+
+    function getSortedTopicIds() {
+      return Object.keys(TOPICS).sort(
+        (a, b) => parseInt(a.replace("topic", ""), 10) - parseInt(b.replace("topic", ""), 10)
+      );
+    }
+
+    function getNextTopicId() {
+      const ids = getSortedTopicIds();
+      const i = ids.indexOf(currentTopicId);
+      if (i < 0 || i >= ids.length - 1) return null;
+      return ids[i + 1];
+    }
+
+    function updateResultActions() {
+      const nextId = getNextTopicId();
+      const nextBtn = $("next-topic");
+      if (nextId) {
+        nextBtn.style.display = "inline-block";
+        nextBtn.textContent = `${TOPICS[nextId].title} →`;
+      } else {
+        nextBtn.style.display = "none";
+      }
+    }
+
+    function renderTopics() {
+      const list = $("topic-list");
+      list.innerHTML = "";
+      getSortedTopicIds().forEach((id) => {
+        const topic = TOPICS[id];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "topic-card";
+        btn.innerHTML = `<h2>${topic.title}</h2><span>${topic.desc}</span>`;
+        btn.addEventListener("click", () => startQuiz(id));
+        list.appendChild(btn);
+      });
+    }
+
+    function buildOptions(correct) {
+      const answerSet = new Set(getTopic().questions.map((q) => q.answer));
+      const pool = shuffle(
+        EXTERNAL_DISTRACTORS.filter((d) => d !== correct && !answerSet.has(d))
+      );
+      const picks = [];
+      for (const d of pool) {
+        if (picks.length >= 3) break;
+        if (!picks.includes(d)) picks.push(d);
+      }
+      const fallback = ["Not mentioned", "None of the above", "The speaker does not say"];
+      for (const f of fallback) {
+        if (picks.length >= 3) break;
+        if (f !== correct && !picks.includes(f)) picks.push(f);
+      }
+      return shuffle([correct, ...picks.slice(0, 3)]);
+    }
+
+    function startQuiz(id) {
+      currentTopicId = id;
+      const topic = getTopic();
+      if (mode === "study") {
+        studyIndex = 0;
+        showStudyQuestion();
+        showScreen("study");
+        return;
+      }
+      quizOrder = topic.questions.map((_, i) => i);
+      quizIndex = 0;
+      score = 0;
+      wrongAnswers = [];
+      showQuizQuestion();
+      showScreen("quiz");
+    }
+
+    function showQuizQuestion() {
+      answered = false;
+      const topic = getTopic();
+      const q = topic.questions[quizOrder[quizIndex]];
+      const total = topic.questions.length;
+      $("quiz-meta").textContent = `${quizIndex + 1}/${total}`;
+      $("progress").style.width = `${((quizIndex) / total) * 100}%`;
+      $("q-num").textContent = partLabel(q);
+      $("q-text").textContent = q.text;
+      $("feedback").className = "feedback";
+      $("feedback").textContent = "";
+      $("next-btn").style.display = "none";
+
+      const opts = $("options");
+      opts.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      buildOptions(q.answer).forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option";
+        btn.textContent = `${letters[i]}. ${text}`;
+        btn.dataset.correct = text === q.answer ? "1" : "0";
+        btn.addEventListener("click", () => pickOption(btn, q));
+        opts.appendChild(btn);
+      });
+    }
+
+    function pickOption(btn, q) {
+      if (answered) return;
+      answered = true;
+      const isCorrect = btn.dataset.correct === "1";
+      document.querySelectorAll(".option").forEach((el) => {
+        el.disabled = true;
+        if (el.dataset.correct === "1") el.classList.add("correct");
+        else if (el === btn && !isCorrect) el.classList.add("wrong");
+      });
+
+      const fb = $("feedback");
+      fb.classList.add("show");
+      if (isCorrect) {
+        score++;
+        fb.classList.add("ok");
+        fb.textContent = "✓ Đúng! Ghi nhớ đáp án này.";
+      } else {
+        wrongAnswers.push({ label: partLabel(q), question: q.text, answer: q.answer });
+        fb.classList.add("bad");
+        fb.textContent = `✗ Sai. Đáp án đúng: ${q.answer}`;
+      }
+      $("next-btn").style.display = "inline-block";
+      $("next-btn").textContent = quizIndex + 1 >= getTopic().questions.length ? "Xem kết quả →" : "Câu tiếp →";
+    }
+
+    function nextQuestion() {
+      const total = getTopic().questions.length;
+      quizIndex++;
+      if (quizIndex >= total) {
+        showResult();
+        return;
+      }
+      showQuizQuestion();
+    }
+
+    function showResult() {
+      const topic = getTopic();
+      const total = topic.questions.length;
+      $("progress").style.width = "100%";
+      $("result-title").textContent = topic.title;
+      $("result-score").textContent = `${score}/${total}`;
+      $("result-detail").textContent =
+        score === total ? `Xuất sắc — bạn nhớ hết ${total} câu!` : `Còn ${total - score} câu cần ôn lại.`;
+      const wl = $("wrong-list");
+      if (wrongAnswers.length === 0) {
+        wl.innerHTML = "";
+      } else {
+        wl.innerHTML = "<p style='color:var(--muted);margin-bottom:0.75rem;font-size:0.9rem'>Câu sai — ôn lại:</p>";
+        wrongAnswers.forEach((w) => {
+          const div = document.createElement("div");
+          div.className = "wrong-item";
+          div.innerHTML = `<span style="color:var(--accent);font-size:0.8rem">${w.label}</span><br>${w.question}<strong>${w.answer}</strong>`;
+          wl.appendChild(div);
+        });
+      }
+      updateResultActions();
+      showScreen("result");
+    }
+
+    function showStudyComplete() {
+      const topic = getTopic();
+      const total = topic.questions.length;
+      $("progress").style.width = "100%";
+      $("study-progress").style.width = "100%";
+      $("result-title").textContent = topic.title;
+      $("result-score").textContent = "✓";
+      $("result-detail").textContent = `Đã xem hết ${total} câu — học thuộc.`;
+      $("wrong-list").innerHTML = "";
+      updateResultActions();
+      showScreen("result");
+    }
+
+    function showStudyQuestion() {
+      const topic = getTopic();
+      const q = topic.questions[studyIndex];
+      const total = topic.questions.length;
+      $("study-meta").textContent = `${studyIndex + 1}/${total}`;
+      $("study-progress").style.width = `${((studyIndex) / total) * 100}%`;
+      $("study-num").textContent = partLabel(q);
+      $("study-text").textContent = q.text;
+      $("study-ans-text").textContent = q.answer;
+      $("study-answer").classList.remove("show");
+      $("reveal-btn").textContent = "Hiện đáp án";
+      $("study-prev").disabled = studyIndex === 0;
+    }
+
+    document.querySelectorAll(".mode-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".mode-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        mode = tab.dataset.mode;
+      });
+    });
+
+    $("back-quiz").addEventListener("click", () => showScreen("home"));
+    $("back-study").addEventListener("click", () => showScreen("home"));
+    $("next-btn").addEventListener("click", nextQuestion);
+    $("retry").addEventListener("click", () => startQuiz(currentTopicId));
+    $("next-topic").addEventListener("click", () => {
+      const nextId = getNextTopicId();
+      if (nextId) startQuiz(nextId);
+    });
+    $("home-btn").addEventListener("click", () => showScreen("home"));
+    $("reveal-btn").addEventListener("click", () => {
+      $("study-answer").classList.add("show");
+      $("reveal-btn").textContent = "Đáp án ở trên ↑";
+    });
+    $("study-prev").addEventListener("click", () => {
+      if (studyIndex > 0) { studyIndex--; showStudyQuestion(); }
+    });
+    $("study-next").addEventListener("click", () => {
+      const total = getTopic().questions.length;
+      if (studyIndex < total - 1) { studyIndex++; showStudyQuestion(); }
+      else showStudyComplete();
+    });
+
+    renderTopics();
+  </script>
+</body>
+</html>
